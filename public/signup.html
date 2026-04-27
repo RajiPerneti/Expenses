@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Create your Expense Tracker account and start managing your finances today."/>
+  <title>Sign Up — Expense Tracker</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    /* Left panel */
+    .auth-left {
+      background:
+        radial-gradient(ellipse 80% 80% at 20% 20%, rgba(107,63,110,0.6) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 80%, rgba(75,44,77,0.7) 0%, transparent 50%),
+        var(--primary-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 50px;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c084bc' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .auth-left-content { position: relative; z-index: 1; text-align: center; max-width: 340px; }
+    .auth-left-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--primary-light), var(--accent));
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; color: #fff;
+      margin: 0 auto 28px;
+      box-shadow: 0 8px 30px var(--primary-glow);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    .auth-left h2 { font-size: 1.9rem; margin-bottom: 14px; color: #fff; }
+    .auth-left p { color: rgba(255,255,255,0.7); line-height: 1.7; }
+    .auth-feature-list { list-style: none; margin-top: 30px; text-align: left; }
+    .auth-feature-list li {
+      display: flex; align-items: center; gap: 10px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.88rem; padding: 6px 0;
+    }
+    .auth-feature-list li i { color: var(--accent-light); width: 16px; }
+    .auth-orb-1 {
+      position: absolute; bottom: -60px; left: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: var(--accent); opacity: 0.12; filter: blur(40px);
+    }
+    .auth-orb-2 {
+      position: absolute; top: -40px; right: -40px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: var(--primary-light); opacity: 0.2; filter: blur(30px);
+    }
+
+    /* Right panel */
+    .auth-right {
+      background: var(--bg-deep);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 50px;
+      overflow-y: auto;
+    }
+    .auth-box { width: 100%; max-width: 400px; animation: slideUp 0.5s ease both; }
+    .auth-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--text-muted); font-size: 0.85rem;
+      text-decoration: none; margin-bottom: 28px;
+      transition: color var(--transition-fast);
+    }
+    .auth-back:hover { color: var(--accent); }
+    .auth-box h1 { font-size: 1.8rem; margin-bottom: 6px; }
+    .auth-box .subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 32px; }
+    .auth-box .subtitle a { color: var(--accent); }
+
+    .password-toggle {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--text-muted);
+      cursor: pointer; font-size: 0.95rem;
+      transition: color var(--transition-fast);
+    }
+    .password-toggle:hover { color: var(--accent); }
+
+    .strength-meter { height: 4px; border-radius: var(--radius-full); background: var(--border); margin-top: 8px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.4s ease, background 0.3s; width: 0%; }
+    .strength-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+    .divider span { font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div class="auth-page">
+
+  <!-- Left branding panel -->
+  <div class="auth-left">
+    <div class="auth-orb-1"></div>
+    <div class="auth-orb-2"></div>
+    <div class="auth-left-content">
+      <div class="auth-left-icon"><i class="fa-solid fa-wallet"></i></div>
+      <h2>Join ExpenseTracker</h2>
+      <p>Start your journey to smarter spending and financial freedom today.</p>
+      <ul class="auth-feature-list">
+        <li><i class="fa-solid fa-check-circle"></i> Track income & expenses</li>
+        <li><i class="fa-solid fa-check-circle"></i> Beautiful analytics charts</li>
+        <li><i class="fa-solid fa-check-circle"></i> Budget goal tracking</li>
+        <li><i class="fa-solid fa-check-circle"></i> Secure JWT authentication</li>
+        <li><i class="fa-solid fa-check-circle"></i> Responsive on all devices</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-right">
+    <div class="auth-box">
+      <a href="index.html" class="auth-back"><i class="fa-solid fa-arrow-left"></i> Back to home</a>
+      <h1>Create Account</h1>
+      <p class="subtitle">Already have one? <a href="login.html">Sign in</a></p>
+
+      <form id="signupForm" novalidate>
+        <!-- Full Name -->
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name</label>
+          <div class="input-group">
+            <i class="fa-solid fa-user input-icon"></i>
+            <input type="text" id="name" name="name" class="form-control" placeholder="John Doe" autocomplete="name"/>
+          </div>
+          <span class="form-error" id="nameError"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <div class="input-group">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" autocomplete="email"/>
+          </div>
+          <span class="form-error" id="emailError"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group" style="position:relative">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Min. 6 characters" autocomplete="new-password"/>
+            <button type="button" class="password-toggle" id="togglePwd" aria-label="Toggle password">
+              <i class="fa-solid fa-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+          <div class="strength-meter"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel"></div>
+          <span class="form-error" id="passwordError"></span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <div class="input-group" style="position:relative">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Repeat password" autocomplete="new-password"/>
+            <button type="button" class="password-toggle" id="togglePwd2" aria-label="Toggle confirm password">
+              <i class="fa-solid fa-eye" id="eyeIcon2"></i>
+            </button>
+          </div>
+          <span class="form-error" id="confirmError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script>
+  // Redirect if logged in
+  if (localStorage.getItem('et_token')) window.location.href = 'dashboard.html';
+
+  // Password visibility toggles
+  function makeToggle(btnId, inputId, iconId) {
+    document.getElementById(btnId).addEventListener('click', () => {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fa-solid fa-eye-slash'; }
+      else { inp.type = 'password'; icon.className = 'fa-solid fa-eye'; }
+    });
+  }
+  makeToggle('togglePwd', 'password', 'eyeIcon');
+  makeToggle('togglePwd2', 'confirmPassword', 'eyeIcon2');
+
+  // Password strength
+  document.getElementById('password').addEventListener('input', function () {
+    const v = this.value;
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    let score = 0;
+    if (v.length >= 6)  score++;
+    if (v.length >= 10) score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const levels = [
+      { w: '0%', c: 'transparent', t: '' },
+      { w: '25%', c: '#e74c3c', t: 'Weak' },
+      { w: '50%', c: '#f39c12', t: 'Fair' },
+      { w: '75%', c: '#3498db', t: 'Good' },
+      { w: '100%',c: '#2ecc71', t: 'Strong' },
+    ];
+    const l = levels[Math.min(score, 4)];
+    fill.style.width = v ? l.w : '0%';
+    fill.style.background = l.c;
+    label.textContent = v ? l.t : '';
+    label.style.color = l.c;
+  });
+
+  // Show/hide error
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.toggle('show', !!msg);
+    const input = document.getElementById(id.replace('Error', ''));
+    if (input) input.classList.toggle('error', !!msg);
+  }
+
+  // Form submit
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let valid = true;
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pwd   = document.getElementById('password').value;
+    const conf  = document.getElementById('confirmPassword').value;
+
+    showError('nameError', '');
+    showError('emailError', '');
+    showError('passwordError', '');
+    showError('confirmError', '');
+
+    if (!name) { showError('nameError', 'Name is required'); valid = false; }
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) { showError('emailError', 'Enter a valid email'); valid = false; }
+    if (pwd.length < 6) { showError('passwordError', 'Password must be at least 6 characters'); valid = false; }
+    if (pwd !== conf) { showError('confirmError', 'Passwords do not match'); valid = false; }
+    if (!valid) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span> Creating...';
+
+    try {
+      const res = await api.post('/api/auth/signup', { name, email, password: pwd });
+      if (res.success) {
+        localStorage.setItem('et_token', res.token);
+        localStorage.setItem('et_user', JSON.stringify(res.user));
+        showToast('Welcome aboard!', `Hello ${res.user.name}, your account is ready! 🎉`, 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1200);
+      } else {
+        showToast('Signup Failed', res.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+      }
+    } catch (err) {
+      showToast('Error', err.message || 'Something went wrong', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+    }
+  });
+</script>
+</body>
+</html>
